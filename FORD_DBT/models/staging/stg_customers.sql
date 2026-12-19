@@ -1,0 +1,31 @@
+
+{{ config(materialized='view') }}
+
+SELECT
+    CUSTOMER_ID,
+    TRIM(CUSTOMER_NAME) AS CUSTOMER_NAME,
+    CUSTOMER_AGE,
+    LOWER(TRIM(EMAIL_ID)) AS EMAIL_ID,
+    TRIM(CITY) AS CITY,
+    CUSTOMER_SEGMENT,
+    REGISTRATION_DATE,
+    SOURCE_FILE_NAME,
+    SOURCE_ROW_NUMBER,
+    BATCH_NUMBER,
+    BRONZE_LOAD_TIMESTAMP
+
+FROM {{ source('bronze', 'customers_raw') }}
+
+WHERE
+    CUSTOMER_NAME IS NOT NULL
+    AND TRIM(CUSTOMER_NAME) <> ''
+
+    AND CUSTOMER_AGE BETWEEN 18 AND 100
+
+    AND EMAIL_ID IS NOT NULL
+    AND REGEXP_LIKE(
+        EMAIL_ID,
+        '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$'
+    )
+
+    AND CUSTOMER_SEGMENT IN ('Regular', 'Premium')

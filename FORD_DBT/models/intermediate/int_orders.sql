@@ -12,7 +12,15 @@ WITH ranked_orders AS (
 
     SELECT *
     FROM {{ ref('stg_orders') }}
+
     WHERE ORDER_ID IS NOT NULL
+
+    {% if is_incremental() %}
+        AND BATCH_NUMBER >= (
+            SELECT COALESCE(MAX(BATCH_NUMBER), 1)
+            FROM {{ this }}
+        )
+    {% endif %}
 
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY ORDER_ID
@@ -26,12 +34,3 @@ WITH ranked_orders AS (
 
 SELECT *
 FROM ranked_orders
-
-{% if is_incremental() %}
-
-WHERE BATCH_NUMBER >= (
-    SELECT COALESCE(MAX(BATCH_NUMBER), 1)
-    FROM {{ this }}
-)
-
-{% endif %}
