@@ -1,4 +1,3 @@
-
 {% snapshot orders_snapshot %}
 
 {{
@@ -7,8 +6,8 @@
         target_schema='SNAPSHOTS',
         unique_key='ORDER_ID',
         strategy='check',
-        check_cols=['ORDER_STATUS'],
-        invalidate_hard_deletes=True
+        check_cols=['ORDER_STATUS', 'ORDER_AMOUNT'],
+        invalidate_hard_deletes=False
     )
 }}
 
@@ -16,10 +15,14 @@ SELECT
     ORDER_ID,
     CUSTOMER_ID,
     RESTAURANT_ID,
+    DELIVERY_PARTNER_ID,
     ORDER_STATUS,
+    PAYMENT_METHOD,
+    PAYMENT_STATUS,
+    DELIVERY_ZONE,
     ORDER_TIMESTAMP,
     ORDER_AMOUNT
-FROM FOOD_DELIVERY_DB.SILVER.int_orders
+FROM {{ ref('int_orders') }}
 WHERE ORDER_ID IS NOT NULL
 
 {% endsnapshot %}

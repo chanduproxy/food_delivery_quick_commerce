@@ -1,0 +1,1 @@
+select * from food_delivery_db.snapshots.orders_snapshot
