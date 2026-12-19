@@ -1,0 +1,38 @@
+
+name: 'ford_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'FORD_DBT'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  ford_dbt:
+
+    staging:
+      +schema: SILVER
+      +materialized: view
+
+    intermediate:
+      +schema: SILVER
+      +materialized: incremental
+
+    marts:
+      +schema: GOLD
+      +materialized: table
+
+snapshots:
+  ford_dbt:
+    +target_database: FOOD_DELIVERY_DB
+    +target_schema: SNAPSHOTS
+    +strategy: check

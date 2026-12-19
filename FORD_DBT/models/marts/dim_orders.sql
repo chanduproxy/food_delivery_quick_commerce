@@ -1,0 +1,24 @@
+
+{{
+    config(
+        materialized='table',
+        schema='GOLD'
+    )
+}}
+
+SELECT DISTINCT
+    ORDER_ID,
+    DELIVERY_PARTNER_ID,
+    UPPER(TRIM(ORDER_STATUS)) AS ORDER_STATUS,
+    UPPER(TRIM(DELIVERY_ZONE)) AS DELIVERY_ZONE,
+
+    CASE
+        WHEN UPPER(TRIM(ORDER_STATUS)) = 'DELIVERED'
+            THEN 'COMPLETED'
+        WHEN UPPER(TRIM(ORDER_STATUS)) = 'CANCELLED'
+            THEN 'CANCELLED'
+        ELSE 'IN_PROGRESS'
+    END AS ORDER_CATEGORY
+
+FROM {{ ref('int_orders') }}
+WHERE ORDER_ID IS NOT NULL

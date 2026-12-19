@@ -1,0 +1,33 @@
+
+version: 2
+
+models:
+  - name: dim_orders
+    description: "Order dimension containing order status and delivery location."
+    columns:
+      - name: ORDER_ID
+        description: "Unique identifier for each order."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_payment
+    description: "Payment dimension containing payment methods and statuses."
+    columns:
+      - name: PAYMENT_METHOD
+        data_tests:
+          - not_null
+      - name: PAYMENT_STATUS
+        data_tests:
+          - not_null
+
+  - name: fact_orders
+    description: "Order fact table containing order measures and dimension attributes."
+    columns:
+      - name: ORDER_ID
+        data_tests:
+          - unique
+          - not_null
+      - name: ORDER_AMOUNT
+        data_tests:
+          - not_null

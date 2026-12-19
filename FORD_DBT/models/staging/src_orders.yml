@@ -1,0 +1,61 @@
+
+version: 2
+
+sources:
+  - name: bronze
+    database: FOOD_DELIVERY_DB
+    schema: BRONZE
+
+    tables:
+      - name: clean_orders
+        identifier: CLEAN_ORDERS
+
+        description: >
+          Validated Orders data from the Bronze layer.
+          Invalid records are stored in ORDERS_QUARANTINE.
+
+        columns:
+          - name: ORDER_ID
+            description: Unique order identifier
+
+          - name: CUSTOMER_ID
+            description: Customer identifier
+
+          - name: RESTAURANT_ID
+            description: Restaurant identifier
+
+          - name: DELIVERY_PARTNER_ID
+            description: Delivery partner identifier
+
+          - name: ORDER_TIMESTAMP
+            description: Order creation timestamp
+
+          - name: ORDER_AMOUNT
+            description: Total order amount
+
+          - name: ORDER_STATUS
+            description: Current order status
+
+          - name: PAYMENT_METHOD
+            description: Payment method
+
+          - name: PAYMENT_STATUS
+            description: Payment status
+
+          - name: DELIVERY_ZONE
+            description: Delivery location
+
+          - name: UPDATED_AT
+            description: Last order update timestamp
+
+          - name: SOURCE_FILE_NAME
+            description: Original source CSV file
+
+          - name: SOURCE_ROW_NUMBER
+            description: Source CSV row number
+
+          - name: BATCH_NUMBER
+            description: Bronze ingestion batch number
+
+          - name: BRONZE_LOAD_TIMESTAMP
+            description: Bronze ingestion timestamp
