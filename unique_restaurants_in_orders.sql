@@ -1,0 +1,1 @@
+select * from food_delivery_db.bronze.customers_raw;

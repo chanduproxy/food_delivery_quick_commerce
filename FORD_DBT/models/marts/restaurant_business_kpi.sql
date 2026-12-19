@@ -1,0 +1,47 @@
+{{
+    config(
+        materialized='table',
+        schema='GOLD'
+    )
+}}
+
+SELECT
+    R.RESTAURANT_ID,
+    R.RESTAURANT_NAME,
+    R.CUISINE_TYPE,
+    R.CITY,
+    R.AREA,
+    R.RESTAURANT_RATING,
+    R.IS_ACTIVE,
+
+    COUNT(F.ORDER_ID) AS TOTAL_ORDERS,
+
+    ROUND(SUM(F.ORDER_AMOUNT), 2) AS TOTAL_REVENUE,
+
+    ROUND(AVG(F.ORDER_AMOUNT), 2) AS AVG_ORDER_VALUE,
+
+    COUNT_IF(UPPER(F.ORDER_STATUS) = 'DELIVERED')
+        AS DELIVERED_ORDERS,
+
+    COUNT_IF(UPPER(F.ORDER_STATUS) = 'CANCELLED')
+        AS CANCELLED_ORDERS,
+
+    ROUND(
+        100.0 * COUNT_IF(UPPER(F.ORDER_STATUS) = 'DELIVERED')
+        / NULLIF(COUNT(F.ORDER_ID), 0),
+        2
+    ) AS DELIVERY_SUCCESS_RATE
+
+FROM {{ ref('fact_orders') }} F
+
+INNER JOIN {{ ref('dim_restaurants') }} R
+    ON F.RESTAURANT_ID = R.RESTAURANT_ID
+
+GROUP BY
+    R.RESTAURANT_ID,
+    R.RESTAURANT_NAME,
+    R.CUISINE_TYPE,
+    R.CITY,
+    R.AREA,
+    R.RESTAURANT_RATING,
+    R.IS_ACTIVE

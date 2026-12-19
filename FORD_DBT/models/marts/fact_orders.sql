@@ -1,4 +1,3 @@
-
 {{
     config(
         materialized='table',
@@ -9,21 +8,36 @@
 SELECT
     O.ORDER_ID,
 
-    -- Foreign keys to other modules
+    -- Foreign keys
     O.CUSTOMER_ID,
     O.RESTAURANT_ID,
     O.DELIVERY_PARTNER_ID,
 
-    -- Order dimension attributes
+    -- Order dimension
     D.ORDER_STATUS,
     D.DELIVERY_ZONE,
     D.ORDER_CATEGORY,
 
-    -- Payment dimension attributes
+    -- Payment dimension
     P.PAYMENT_METHOD,
     P.PAYMENT_STATUS,
     P.PAYMENT_TYPE,
     P.PAYMENT_CATEGORY,
+
+    -- Restaurant dimension
+    R.RESTAURANT_NAME,
+    R.CUISINE_TYPE,
+    R.CITY AS RESTAURANT_CITY,
+    R.AREA AS RESTAURANT_AREA,
+    R.RESTAURANT_RATING,
+    R.IS_ACTIVE AS RESTAURANT_IS_ACTIVE,
+
+    -- Customer dimension
+    C.CUSTOMER_NAME,
+    C.CUSTOMER_AGE,
+    C.EMAIL_ID,
+    C.CITY AS CUSTOMER_CITY,
+    C.CUSTOMER_SEGMENT,
 
     -- Measures and transaction details
     O.ORDER_TIMESTAMP,
@@ -42,5 +56,11 @@ LEFT JOIN {{ ref('dim_orders') }} D
 LEFT JOIN {{ ref('dim_payment') }} P
     ON UPPER(TRIM(O.PAYMENT_METHOD)) = P.PAYMENT_METHOD
    AND UPPER(TRIM(O.PAYMENT_STATUS)) = P.PAYMENT_STATUS
+
+LEFT JOIN {{ ref('dim_restaurants') }} R
+    ON O.RESTAURANT_ID = R.RESTAURANT_ID
+
+LEFT JOIN {{ ref('dim_customers') }} C
+    ON O.CUSTOMER_ID = C.CUSTOMER_ID
 
 WHERE O.ORDER_ID IS NOT NULL
