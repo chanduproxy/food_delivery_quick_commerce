@@ -6,17 +6,12 @@
 }}
 
 SELECT
+    HASH(RESTAURANT_ID) AS RESTAURANT_KEY,
     RESTAURANT_ID,
     RESTAURANT_NAME,
-
-    -- Cuisine details
     CUISINE_TYPE,
-
-    -- Location details
     CITY,
     AREA,
-
-    -- Restaurant details
     CONTACT_NUMBER,
     RESTAURANT_RATING,
     AVG_PREP_TIME,
@@ -24,3 +19,5 @@ SELECT
     ONBOARDED_DATE
 
 FROM {{ ref('int_restaurants') }}
+
+WHERE RESTAURANT_ID IS NOT NULL
