@@ -1,4 +1,3 @@
-
 {{
     config(
         materialized='table',
@@ -7,6 +6,7 @@
 }}
 
 SELECT
+    HASH(CUSTOMER_ID) AS CUSTOMER_KEY,
     CUSTOMER_ID,
     CUSTOMER_NAME,
     CUSTOMER_AGE,
@@ -16,3 +16,5 @@ SELECT
     REGISTRATION_DATE
 
 FROM {{ ref('int_customers') }}
+
+WHERE CUSTOMER_ID IS NOT NULL
