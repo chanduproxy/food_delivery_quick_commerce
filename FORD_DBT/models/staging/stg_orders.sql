@@ -1,4 +1,3 @@
-
 {{
     config(
         materialized='view',
@@ -7,27 +6,27 @@
 }}
 
 SELECT
-    -- 1. Simple target columns
+    -- 1. Business identifiers
     TRIM(ORDER_ID) AS ORDER_ID,
     TRIM(CUSTOMER_ID) AS CUSTOMER_ID,
     TRIM(RESTAURANT_ID) AS RESTAURANT_ID,
     TRIM(DELIVERY_PARTNER_ID) AS DELIVERY_PARTNER_ID,
 
-    -- 2. Existing timestamp and numeric columns
-    ORDER_TIMESTAMP,
-    ORDER_AMOUNT,
+    -- 2. Typed timestamp and amount (Bronze keeps them as VARCHAR)
+    TRY_TO_TIMESTAMP_NTZ(TRIM(ORDER_TIMESTAMP)) AS ORDER_TIMESTAMP,
+    TRY_TO_DECIMAL(TRIM(ORDER_AMOUNT), 12, 2) AS ORDER_AMOUNT,
 
-    -- 3. Data standardization
+    -- 3. Standardized categorical values
     UPPER(TRIM(ORDER_STATUS)) AS ORDER_STATUS,
     UPPER(TRIM(PAYMENT_METHOD)) AS PAYMENT_METHOD,
     UPPER(TRIM(PAYMENT_STATUS)) AS PAYMENT_STATUS,
     UPPER(TRIM(DELIVERY_ZONE)) AS DELIVERY_ZONE,
 
-    -- 4. Metadata columns
-    UPDATED_AT,
+    -- 4. Update and batch metadata
+    TRY_TO_TIMESTAMP_NTZ(TRIM(UPDATED_AT)) AS UPDATED_AT,
     SOURCE_FILE_NAME,
     SOURCE_ROW_NUMBER,
     BATCH_NUMBER,
     BRONZE_LOAD_TIMESTAMP
 
-FROM {{ source('bronze', 'clean_orders') }}
+FROM {{ source('bronze', 'good_orders_view') }}

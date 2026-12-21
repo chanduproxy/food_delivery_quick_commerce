@@ -5,19 +5,18 @@
     )
 }}
 
+-- int_orders already holds one row per ORDER_ID (merge on unique_key)
 SELECT
-    HASH(ORDER_ID) AS ORDER_DIM_KEY,
+    -- Stable surrogate key derived from the business identifier
+    MD5(ORDER_ID) AS ORDER_DIM_KEY,
+
     ORDER_ID,
+    ORDER_STATUS,
+    ORDER_TIMESTAMP,
     DELIVERY_PARTNER_ID,
-    UPPER(TRIM(ORDER_STATUS)) AS ORDER_STATUS,
-    UPPER(TRIM(DELIVERY_ZONE)) AS DELIVERY_ZONE
+    DELIVERY_ZONE,
+    PAYMENT_METHOD,
+    PAYMENT_STATUS,
+    UPDATED_AT
 
 FROM {{ ref('int_orders') }}
-
-WHERE ORDER_ID IS NOT NULL
-
-QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY ORDER_ID
-    ORDER BY UPDATED_AT DESC NULLS LAST,
-             BRONZE_LOAD_TIMESTAMP DESC NULLS LAST
-) = 1

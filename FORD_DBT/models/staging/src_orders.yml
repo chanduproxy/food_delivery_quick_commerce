@@ -6,65 +6,75 @@ sources:
     schema: BRONZE
 
     tables:
-      # ORDERS MODULE
-      - name: clean_orders
-        identifier: CLEAN_ORDERS
+      - name: good_orders_view
+        identifier: GOOD_ORDERS_VIEW
 
         description: >
-          Validated Orders data from the Bronze layer.
-          Invalid records are stored in ORDERS_QUARANTINE.
+          Valid Orders records from BRONZE_ORDERS_RAW.
+          Invalid records are stored in BAD_ORDERS.
 
         columns:
           - name: ORDER_ID
-            description: Unique order identifier
           - name: CUSTOMER_ID
-            description: Customer identifier
           - name: RESTAURANT_ID
-            description: Restaurant identifier
           - name: DELIVERY_PARTNER_ID
-            description: Delivery partner identifier
           - name: ORDER_TIMESTAMP
-            description: Order creation timestamp
           - name: ORDER_AMOUNT
-            description: Total order amount
           - name: ORDER_STATUS
-            description: Current order status
           - name: PAYMENT_METHOD
-            description: Payment method
           - name: PAYMENT_STATUS
-            description: Payment status
           - name: DELIVERY_ZONE
-            description: Delivery location
           - name: UPDATED_AT
-            description: Last order update timestamp
           - name: SOURCE_FILE_NAME
-            description: Original source CSV file
           - name: SOURCE_ROW_NUMBER
-            description: Source CSV row number
           - name: BATCH_NUMBER
-            description: Bronze ingestion batch number
           - name: BRONZE_LOAD_TIMESTAMP
-            description: Bronze ingestion timestamp
 
+      # =========================
       # CUSTOMER MODULE
-      - name: customers_raw
-        identifier: CUSTOMERS_RAW
+      # =========================
+      - name: good_customers_view
+        identifier: GOOD_CUSTOMERS_VIEW
 
         description: >
-          Raw customer data loaded into Bronze.
-          Contains both valid and invalid records.
+          Valid customer records from CUSTOMERS_RAW.
+          Invalid records are stored in BAD_CUSTOMERS.
 
-      - name: customers_quarantine
-        identifier: CUSTOMERS_QUARANTINE
+        columns:
+          - name: CUSTOMER_ID
+          - name: CUSTOMER_NAME
+          - name: CUSTOMER_AGE
+          - name: EMAIL_ID
+          - name: CITY
+          - name: CUSTOMER_SEGMENT
+          - name: REGISTRATION_DATE
+          - name: SOURCE_FILE_NAME
+          - name: SOURCE_ROW_NUMBER
+          - name: BATCH_NUMBER
+          - name: BRONZE_LOAD_TIMESTAMP
 
-        description: >
-          Invalid customer records identified during
-          data profiling and validation, with rejection reasons.
-
+       # =========================
       # RESTAURANT MODULE
-      - name: restaurants_raw
-        identifier: RESTAURANTS_RAW
+      # =========================
+      - name: RESTAURANTS_CLEAN
+        identifier: RESTAURANTS_CLEAN
 
         description: >
-          Raw restaurant data loaded into Bronze.
-          Contains valid and invalid restaurant records.
+          Clean restaurant records from RESTAURANTS_RAW.
+          Invalid records are stored in BAD_RESTAURANTS.
+
+        columns:
+          - name: RESTAURANT_ID
+          - name: RESTAURANT_NAME
+          - name: CUISINE_TYPE
+          - name: CITY
+          - name: AREA
+          - name: CONTACT_NUMBER
+          - name: RESTAURANT_RATING
+          - name: AVG_PREP_TIME
+          - name: IS_ACTIVE
+          - name: ONBOARDED_DATE
+          - name: SOURCE_FILE_NAME
+          - name: SOURCE_ROW_NUMBER
+          - name: BATCH_NUMBER
+          - name: BRONZE_LOAD_TIMESTAMP

@@ -1,31 +1,46 @@
 
-{{ config(materialized='view') }}
+{{
+    config(
+        materialized='view',
+        schema='STAGING'
+    )
+}}
 
 SELECT
-    CUSTOMER_ID,
+    TRIM(CUSTOMER_ID) AS CUSTOMER_ID,
     TRIM(CUSTOMER_NAME) AS CUSTOMER_NAME,
     CUSTOMER_AGE,
     LOWER(TRIM(EMAIL_ID)) AS EMAIL_ID,
     TRIM(CITY) AS CITY,
-    CUSTOMER_SEGMENT,
-    REGISTRATION_DATE,
+    UPPER(TRIM(CUSTOMER_SEGMENT)) AS CUSTOMER_SEGMENT,
+    TRY_TO_DATE(REGISTRATION_DATE) AS REGISTRATION_DATE,
     SOURCE_FILE_NAME,
     SOURCE_ROW_NUMBER,
     BATCH_NUMBER,
     BRONZE_LOAD_TIMESTAMP
 
-FROM {{ source('bronze', 'customers_raw') }}
+FROM {{ source('bronze', 'good_customers_view') }}
 
 WHERE
-    CUSTOMER_NAME IS NOT NULL
+    CUSTOMER_ID IS NOT NULL
+    AND TRIM(CUSTOMER_ID) <> ''
+
+    AND CUSTOMER_NAME IS NOT NULL
     AND TRIM(CUSTOMER_NAME) <> ''
 
-    AND CUSTOMER_AGE BETWEEN 18 AND 100
+    AND CUSTOMER_AGE >= 1
+    AND CUSTOMER_AGE <= 120
 
     AND EMAIL_ID IS NOT NULL
     AND REGEXP_LIKE(
-        EMAIL_ID,
-        '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$'
+        LOWER(TRIM(EMAIL_ID)),
+        '^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$'
     )
 
-    AND CUSTOMER_SEGMENT IN ('Regular', 'Premium')
+    AND CITY IS NOT NULL
+    AND TRIM(CITY) <> ''
+
+    AND UPPER(TRIM(CUSTOMER_SEGMENT))
+        IN ('REGULAR', 'PREMIUM', 'GOLD')
+
+    AND TRY_TO_DATE(REGISTRATION_DATE) IS NOT NULL

@@ -27,6 +27,13 @@ WITH restaurant_data AS (
 
     FROM {{ ref('stg_restaurants') }}
 
+    {% if is_incremental() %}
+        WHERE BATCH_NUMBER > (
+            SELECT COALESCE(MAX(BATCH_NUMBER), 0)
+            FROM {{ this }}
+        )
+    {% endif %}
+
 ),
 
 latest_restaurant AS (
@@ -38,7 +45,7 @@ latest_restaurant AS (
         PARTITION BY RESTAURANT_ID
         ORDER BY
             BATCH_NUMBER DESC,
-            BRONZE_LOAD_TIMESTAMP DESC,
+            BRONZE_LOAD_TIMESTAMP DESC NULLS LAST,
             SOURCE_ROW_NUMBER DESC
     ) = 1
 

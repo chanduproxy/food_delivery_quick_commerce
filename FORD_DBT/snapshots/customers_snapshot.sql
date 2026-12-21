@@ -7,7 +7,14 @@
         target_schema='SNAPSHOTS',
         unique_key='CUSTOMER_ID',
         strategy='check',
-        check_cols=['CITY', 'CUSTOMER_SEGMENT'],
+        check_cols=[
+            'CUSTOMER_NAME',
+            'CUSTOMER_AGE',
+            'EMAIL_ID',
+            'CITY',
+            'CUSTOMER_SEGMENT',
+            'REGISTRATION_DATE'
+        ],
         invalidate_hard_deletes=True
     )
 }}

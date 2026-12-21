@@ -8,39 +8,32 @@
     )
 }}
 
-WITH customer_data AS (
-
-    SELECT
-        CUSTOMER_ID,
-        CUSTOMER_NAME,
-        CUSTOMER_AGE,
-        EMAIL_ID,
-        CITY,
-        CUSTOMER_SEGMENT,
-        REGISTRATION_DATE,
-        SOURCE_FILE_NAME,
-        SOURCE_ROW_NUMBER,
-        BATCH_NUMBER,
-        BRONZE_LOAD_TIMESTAMP
-
-    FROM {{ ref('stg_customers') }}
-
-),
-
-latest_customer AS (
+WITH NEW_CUSTOMERS AS (
 
     SELECT *
-    FROM customer_data
+    FROM {{ ref('stg_customers') }}
+    WHERE
+        CUSTOMER_ID IS NOT NULL
 
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY CUSTOMER_ID
-        ORDER BY
-            BATCH_NUMBER DESC,
-            BRONZE_LOAD_TIMESTAMP DESC,
-            SOURCE_ROW_NUMBER DESC
-    ) = 1
+        {% if is_incremental() %}
+        -- Only batches not yet merged into this table
+            AND BATCH_NUMBER > (
+                SELECT COALESCE(MAX(BATCH_NUMBER), 0)
+                FROM {{ this }}
+            )
+        {% endif %}
 
 )
 
+-- Latest version of each customer;
+-- MERGE on CUSTOMER_ID inserts new customers and updates existing ones
+
 SELECT *
-FROM latest_customer
+FROM NEW_CUSTOMERS
+QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY CUSTOMER_ID
+    ORDER BY
+        BATCH_NUMBER DESC,
+        BRONZE_LOAD_TIMESTAMP DESC NULLS LAST,
+        SOURCE_ROW_NUMBER DESC
+) = 1
